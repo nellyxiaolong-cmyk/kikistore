@@ -76,41 +76,52 @@ description: Analyze portrait photos to recommend the most flattering hairstyle 
    - 日常造型产品建议（发蜡/发泥/发油/定型喷雾）
 5. **替代方案** (可选): 如果适合多个风格，提供备选发型
 
-### Step 4: 生成最终效果图
+### Step 4: 生成最终效果图（可选）
 
-使用图像生成工具（如 DALL-E、Midjourney API 或任何可用的图像生成工具）生成推荐发型后的效果图。
+如果需要基于真人照片生成换发型后的效果图，使用配套脚本 [`scripts/generate_hairstyle.py`](scripts/generate_hairstyle.py)。
 
-**提示词构建要点**:
-- 保持原人物面部特征一致
-- 精确描述推荐发型的长度、层次、刘海、卷度
-- 描述发色（如保持自然色或建议染什么色）
-- 指定风格：自然光、干净背景、写实风格
-- **男性用户额外注意**: 明确描述渐变类型、顶部纹理、是否露额、鬓角处理方式
+#### 前置条件
 
-**通用提示词模板**:
-```
-Keep the exact same face and facial features as the reference photo, change only the hairstyle to: 
-[detailed hairstyle description]. 
-Maintain original skin tone, expression, and lighting. 
-Photorealistic portrait, high quality, natural look.
+1. 在 [RunComfy](https://www.runcomfy.com) 注册账号并获取 **API Token**
+2. 设置环境变量：`export RUNCOMFY_TOKEN="你的token"`
+3. 确保系统已安装 Python 3
+
+#### 使用方法
+
+```bash
+python3 scripts/generate_hairstyle.py <图片路径> <输出路径> [提示词]
 ```
 
-**男性效果图提示词示例**:
-```
-Keep the exact same face and facial features, change only the hairstyle to: 
-Mid Fade on the sides, 6cm textured fringe on top with natural messy styling, 
-covering the forehead slightly. Clean neckline, natural black hair. 
-Photorealistic, consistent lighting, maintain original skin tone and expression.
+**示例**（使用默认提示词）：
+```bash
+python3 scripts/generate_hairstyle.py ~/photo.png ~/Desktop/效果图.png
 ```
 
-如果无法直接编辑原图，生成一张新的人像效果图：
-```
-Portrait of [gender/age/ethnicity], with [detailed hairstyle description]. 
-[Face shape] face shape. 
-Natural lighting, clean background, photorealistic, professional headshot quality.
+**示例**（自定义发型描述）：
+```bash
+python3 scripts/generate_hairstyle.py ~/photo.png ~/Desktop/效果图.png \
+  "Change only the hairstyle to a short textured fringe covering the forehead. Keep everything else exactly the same."
 ```
 
-将生成的效果图一并返回给用户。
+#### 提示词技巧
+
+脚本使用 `google/nano-banana-2/edit` 模型，提示词需要：
+- **明确指定只改头发**：`"Change only the hairstyle..."`
+- **强调保留其他部分**：`"Keep the face, glasses, clothing, and background exactly as they are"`
+- **详细描述新发型**：长度、渐变类型、刘海、纹理等
+
+**推荐提示词模板**：
+```
+Change only the hairstyle. The person now has [detailed hairstyle description]. 
+Keep the face, skin tone, expression, clothing, and background exactly as they are. 
+Only the hair changes.
+```
+
+#### 注意事项
+
+- 效果图是 AI 生成的参考，实际效果可能因发质、理发师技术等因素有所不同
+- 模型可能会连带改变背景或衣服颜色，重点是观察发型方向
+- 生成时间约 30-60 秒
 
 ---
 
